@@ -1,0 +1,30 @@
+@inject IAdminRegistry Registry
+@inject IAdminUserAccessor Users
+
+<nav class="atrium-nav" aria-label="Back-office">
+    @if (_modules is not null)
+    {
+        @foreach (var m in _modules)
+        {
+            <section class="atrium-nav-module" data-module="@m.Module.Id">
+                <h3>@m.Module.Title</h3>
+                <ul>
+                    @foreach (var p in m.Pages.Where(p => p.ShowInNav))
+                    {
+                        <li><a href="@("/admin/" + p.Route.Trim('/'))">@p.Title</a></li>
+                    }
+                </ul>
+            </section>
+        }
+    }
+</nav>
+
+@code {
+    private IReadOnlyList<VisibleModule>? _modules;
+
+    protected override async Task OnInitializedAsync()
+    {
+        var user = await Users.GetAsync();
+        _modules = user is null ? [] : Registry.GetVisibleModules(user);
+    }
+}

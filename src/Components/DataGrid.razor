@@ -1,0 +1,66 @@
+@typeparam TItem
+
+<table class="atrium-grid">
+    <thead>
+        <tr>
+            @foreach (var c in Columns)
+            {
+                <th>@c.Header</th>
+            }
+            @if (RowActions is not null)
+            {
+                <th></th>
+            }
+        </tr>
+    </thead>
+    <tbody>
+        @if (_page is null)
+        {
+            <tr><td colspan="@(Columns.Count + (RowActions is null ? 0 : 1))">Loading…</td></tr>
+        }
+        else if (_page.Items.Count == 0)
+        {
+            <tr><td colspan="@(Columns.Count + (RowActions is null ? 0 : 1))">@EmptyText</td></tr>
+        }
+        else
+        {
+            @foreach (var item in _page.Items)
+            {
+                <tr>
+                    @foreach (var c in Columns)
+                    {
+                        <td>@c.Value(item)</td>
+                    }
+                    @if (RowActions is not null)
+                    {
+                        <td class="atrium-row-actions">@RowActions(item)</td>
+                    }
+                </tr>
+            }
+        }
+    </tbody>
+</table>
+<div class="atrium-pager">
+    <button type="button" disabled="@(_skip == 0)" @onclick="PreviousAsync">Previous</button>
+    <span>Rows @(_skip + 1)–@(_skip + (_page?.Items.Count ?? 0))</span>
+    <button type="button" disabled="@(_page is null || !_page.HasMore)" @onclick="NextAsync">Next</button>
+</div>
+
+@code {
+    /// <summary>Loads a page: (skip, take).</summary>
+    [Parameter, EditorRequired] public Func<int, int, Task<DataPage<TItem>>> Load { get; set; } = default!;
+    [Parameter, EditorRequired] public IReadOnlyList<GridColumn<TItem>> Columns { get; set; } = [];
+    [Parameter] public RenderFragment<TItem>? RowActions { get; set; }
+    [Parameter] public int PageSize { get; set; } = 25;
+    [Parameter] public string EmptyText { get; set; } = "Nothing to show.";
+
+    private DataPage<TItem>? _page;
+    private int _skip;
+
+    protected override Task OnInitializedAsync() => ReloadAsync();
+
+    private async Task ReloadAsync() => _page = await Load(_skip, PageSize);
+
+    private Task NextAsync() { _skip += PageSize; return ReloadAsync(); }
+    private Task PreviousAsync() { _skip = Math.Max(0, _skip - PageSize); return ReloadAsync(); }
+}

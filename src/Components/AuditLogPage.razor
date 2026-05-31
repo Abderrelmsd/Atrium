@@ -1,0 +1,37 @@
+@using Chronicle
+@inject IChronicle Chronicle
+
+<div class="atrium-filters">
+    <label>Action <input @bind="_action" /></label>
+    <label>Entity type <input @bind="_entityType" /></label>
+    <button type="button" @onclick="ApplyAsync">Filter</button>
+    <ActionButton ActionId="audit.verify-chain" />
+</div>
+<DataGrid @key="_generation" TItem="AuditEntry" Columns="_columns" Load="LoadAsync" EmptyText="No audit entries." />
+
+@code {
+    private string? _action, _entityType;
+    private int _generation;
+
+    private readonly IReadOnlyList<GridColumn<AuditEntry>> _columns =
+    [
+        new("#", e => e.Sequence.ToString()),
+        new("When", e => e.OccurredAt.UtcDateTime.ToString("yyyy-MM-dd HH:mm:ss 'UTC'")),
+        new("Action", e => e.Action),
+        new("Entity", e => e.EntityType is null ? null : $"{e.EntityType}/{e.EntityId}"),
+        new("Actor", e => e.Actor),
+    ];
+
+    private Task ApplyAsync() { _generation++; return Task.CompletedTask; }
+
+    private async Task<DataPage<AuditEntry>> LoadAsync(int skip, int take)
+    {
+        var rows = await Chronicle.QueryAsync(new ChronicleQuery
+        {
+            Action = string.IsNullOrWhiteSpace(_action) ? null : _action.Trim(),
+            EntityType = string.IsNullOrWhiteSpace(_entityType) ? null : _entityType.Trim(),
+            Skip = skip, Take = take + 1,
+        });
+        return new DataPage<AuditEntry>([.. rows.Take(take)], rows.Count > take);
+    }
+}

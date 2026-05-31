@@ -1,0 +1,57 @@
+@page "/admin"
+@page "/admin/{*Path}"
+@inject IAdminRegistry Registry
+@inject IAdminUserAccessor Users
+
+<AdminShell>
+    @if (_state == State.Loading)
+    {
+        <p>Loading…</p>
+    }
+    else if (_state == State.NotSignedIn)
+    {
+        <p role="alert">Sign in to use the back-office.</p>
+    }
+    else if (_state == State.Forbidden)
+    {
+        <p role="alert">You don't have access to this page.</p>
+    }
+    else if (_state == State.NotFound)
+    {
+        <p role="alert">Page not found.</p>
+    }
+    else if (_page is null)
+    {
+        <h1>Back-office</h1>
+        <p>Choose a section from the menu.</p>
+    }
+    else
+    {
+        <h1>@_page.Title</h1>
+        <DynamicComponent Type="_page.Component" />
+    }
+</AdminShell>
+
+@code {
+    private enum State { Loading, Ready, NotSignedIn, Forbidden, NotFound }
+
+    [Parameter] public string? Path { get; set; }
+
+    private State _state = State.Loading;
+    private AdminPage? _page;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        _page = null;
+        var user = await Users.GetAsync();
+        if (user is null) { _state = State.NotSignedIn; return; }
+        if (!user.Has(AtriumPermissions.Access)) { _state = State.Forbidden; return; }
+        if (string.IsNullOrEmpty(Path)) { _state = State.Ready; return; }
+
+        var page = Registry.FindPage(Path);
+        if (page is null) { _state = State.NotFound; return; }
+        if (!user.Has(page.RequiredPermission)) { _state = State.Forbidden; return; }
+        _page = page;
+        _state = State.Ready;
+    }
+}

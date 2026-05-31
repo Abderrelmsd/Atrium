@@ -1,0 +1,60 @@
+@inject IAdminRegistry Registry
+@inject IAdminActionExecutor Executor
+@inject IAdminUserAccessor Users
+
+@if (_action is not null && _visible)
+{
+    <span class="atrium-action">
+        @if (_confirming)
+        {
+            <span class="atrium-confirm">Confirm “@_action.Title”?
+                <button type="button" class="atrium-danger" @onclick="RunAsync">Yes</button>
+                <button type="button" @onclick="Cancel">No</button>
+            </span>
+        }
+        else
+        {
+            <button type="button" class="@(_action.Destructive ? "atrium-danger" : null)" disabled="@_running" title="@_action.Description" @onclick="ClickAsync">@(Label ?? _action.Title)</button>
+        }
+        @if (_message is not null)
+        {
+            <span class="@(_ok ? "atrium-ok" : "atrium-error")" role="status">@_message</span>
+        }
+    </span>
+}
+
+@code {
+    [Parameter, EditorRequired] public string ActionId { get; set; } = "";
+    [Parameter] public IReadOnlyDictionary<string, string>? Parameters { get; set; }
+    [Parameter] public string? Label { get; set; }
+    [Parameter] public EventCallback<AdminActionOutcome> OnCompleted { get; set; }
+
+    private IAdminAction? _action;
+    private bool _visible, _confirming, _running, _ok;
+    private string? _message;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        _action = Registry.FindAction(ActionId)?.Action;
+        var user = await Users.GetAsync();
+        _visible = user is not null && user.Has(AtriumPermissions.Access) && user.Has(_action?.RequiredPermission);
+    }
+
+    private async Task ClickAsync()
+    {
+        if (_action!.Destructive) { _confirming = true; return; }
+        await RunAsync();
+    }
+
+    private void Cancel() => _confirming = false;
+
+    private async Task RunAsync()
+    {
+        _confirming = false; _running = true; _message = null;
+        var user = await Users.GetAsync();
+        if (user is null) { _running = false; return; }
+        var outcome = await Executor.ExecuteAsync(ActionId, Parameters, user);
+        _ok = outcome.Success; _message = outcome.Message; _running = false;
+        await OnCompleted.InvokeAsync(outcome);
+    }
+}

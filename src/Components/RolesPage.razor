@@ -1,0 +1,19 @@
+@using Passport
+@inject IRoleService Roles
+
+<DataGrid TItem="RoleView" Columns="_columns" Load="LoadAsync" EmptyText="No roles defined." />
+
+@code {
+    private readonly IReadOnlyList<GridColumn<RoleView>> _columns =
+    [
+        new("Role", r => r.Name),
+        new("MFA", r => r.MfaRequired ? "Required" : "—"),
+        new("Permissions", r => string.Join(", ", r.Permissions)),
+    ];
+
+    private async Task<DataPage<RoleView>> LoadAsync(int skip, int take)
+    {
+        var all = await Roles.ListAsync();
+        return new DataPage<RoleView>([.. all.Skip(skip).Take(take)], all.Count > skip + take);
+    }
+}

@@ -1,0 +1,27 @@
+@using Chronicle
+@inject IChronicle Chronicle
+
+<section class="atrium-history">
+    <h4>History</h4>
+    <DataGrid TItem="AuditEntry" Columns="_columns" PageSize="@PageSize" EmptyText="No recorded history." Load="LoadAsync" />
+</section>
+
+@code {
+    /// <summary>Any module can drop this on a detail page to show who did what to an entity.</summary>
+    [Parameter, EditorRequired] public string EntityType { get; set; } = "";
+    [Parameter, EditorRequired] public string EntityId { get; set; } = "";
+    [Parameter] public int PageSize { get; set; } = 10;
+
+    private readonly IReadOnlyList<GridColumn<AuditEntry>> _columns =
+    [
+        new("When", e => e.OccurredAt.UtcDateTime.ToString("yyyy-MM-dd HH:mm:ss 'UTC'")),
+        new("Action", e => e.Action),
+        new("Actor", e => e.Actor),
+    ];
+
+    private async Task<DataPage<AuditEntry>> LoadAsync(int skip, int take)
+    {
+        var rows = await Chronicle.QueryAsync(new ChronicleQuery { EntityType = EntityType, EntityId = EntityId, Skip = skip, Take = take + 1 });
+        return new DataPage<AuditEntry>([.. rows.Take(take)], rows.Count > take);
+    }
+}

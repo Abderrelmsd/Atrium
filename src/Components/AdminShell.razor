@@ -1,0 +1,10 @@
+<div class="atrium-shell">
+    <header class="atrium-header"><strong>@Title</strong></header>
+    <aside><AdminNav /></aside>
+    <main class="atrium-content">@ChildContent</main>
+</div>
+
+@code {
+    [Parameter] public string Title { get; set; } = "Back-office";
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+}
