@@ -7,7 +7,7 @@ Use it to give your product an admin area in which every change made by a staff 
 ## Install
 
 ```bash
-dotnet add package Atrium
+dotnet add package abderrelmsd.Atrium
 ```
 
 ## Quick start

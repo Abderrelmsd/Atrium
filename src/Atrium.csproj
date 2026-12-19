@@ -2,7 +2,7 @@
   <PropertyGroup>
     <RepositoryUrl>https://github.com/Abderrelmsd/Atrium</RepositoryUrl>
     <PackageProjectUrl>https://github.com/Abderrelmsd/Atrium</PackageProjectUrl>
-    <PackageId>Atrium</PackageId>
+    <PackageId>abderrelmsd.Atrium</PackageId>
     <Description>Back-office admin scaffolding (Blazor): modules contribute their own admin pages/actions; every admin action is recorded in Chronicle.</Description>
     <PackageTags>dotnet;csharp;blazor;admin;back-office;multi-tenant</PackageTags>
     <RootNamespace>Atrium</RootNamespace>
@@ -12,9 +12,9 @@
     <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" Version="10.0.12" />
     <PackageReference Include="Microsoft.Extensions.Options" Version="10.0.12" />
     <PackageReference Include="Microsoft.Extensions.Options.DataAnnotations" Version="10.0.12" />
-    <PackageReference Include="Passport" Version="0.1.0" />
-    <PackageReference Include="Bedrock" Version="0.4.1" />
-    <PackageReference Include="Chronicle" Version="0.1.0" />
+    <PackageReference Include="abderrelmsd.Passport" Version="0.1.0" />
+    <PackageReference Include="abderrelmsd.Bedrock" Version="0.4.1" />
+    <PackageReference Include="abderrelmsd.Chronicle" Version="0.1.0" />
   </ItemGroup>
   <ItemGroup>
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
