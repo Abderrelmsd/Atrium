@@ -4,6 +4,7 @@
     <PackageProjectUrl>https://github.com/Abderrelmsd/Atrium</PackageProjectUrl>
     <PackageId>Atrium</PackageId>
     <Description>Back-office admin scaffolding (Blazor): modules contribute their own admin pages/actions; every admin action is recorded in Chronicle.</Description>
+    <PackageTags>dotnet;csharp;blazor;admin;back-office;multi-tenant</PackageTags>
     <RootNamespace>Atrium</RootNamespace>
   </PropertyGroup>
   <ItemGroup>
